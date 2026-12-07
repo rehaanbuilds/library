@@ -1,5 +1,9 @@
 const myLibrary = [];
 
+const newBook = document.querySelector(".new-book");
+const dialog = document.querySelector("#dialog");
+const submitForm = document.querySelector("#submit");
+
 function Book(id, title, author, pages, read) {
     this.id = id;
     this.title = title;
@@ -24,7 +28,7 @@ function displayBooks() {
     const table = document.querySelector("#books-table");
     table.innerHTML = "";
     
-    for (const book in myLibrary) {
+    for (const book of myLibrary) {
         const row = document.createElement("tr");
 
         const titleCell = document.createElement("td");
@@ -47,3 +51,22 @@ function displayBooks() {
         table.appendChild(row);
     }
 }
+
+newBook.addEventListener("click", () => {
+    dialog.showModal();
+});
+
+submitForm.addEventListener("click", (event) => {
+    event.preventDefault();
+
+    const author = document.querySelector("#author").value;
+    const title = document.querySelector("#title").value;
+    const pages = Number(document.querySelector("#pages").value);
+    const read = document.querySelector("#status").checked;
+
+    addBookToLibrary(title, author, pages, read);
+
+    displayBooks();
+
+    dialog.close();
+})
