@@ -17,6 +17,10 @@ function Book(id, title, author, pages, read) {
     }
 }
 
+Book.prototype.changeStatus = function () {
+    this.read = !this.read;
+};
+
 function addBookToLibrary(title, author, pages, read) {
     let id = crypto.randomUUID();
 
@@ -30,6 +34,16 @@ function removeBookFromLibrary(id) {
 
     if (bookIndex !== -1) {
         myLibrary.splice(bookIndex, 1);
+    }
+
+    displayBooks();
+}
+
+function changeBookStatus(id) {
+    const bookIndex = myLibrary.findIndex(book => book.id === id);
+
+    if (bookIndex !== -1) {
+        myLibrary[bookIndex].changeStatus();
     }
 
     displayBooks();
@@ -58,10 +72,15 @@ function displayBooks() {
         const removeButton = document.createElement("button");
         removeButton.textContent = "Remove";
         removeButton.classList.add("remove-book");
-
         removeButton.dataset.id = book.id;
 
+        const statusButton = document.createElement("button");
+        statusButton.textContent = book.read ? "Mark as Not Read" : "Mark as Read";
+        statusButton.classList.add("change-status");
+        statusButton.dataset.id = book.id;
+
         actionsCell.appendChild(removeButton);
+        actionsCell.appendChild(statusButton);
 
         row.appendChild(titleCell);
         row.appendChild(authorCell);
@@ -93,9 +112,11 @@ submitForm.addEventListener("click", (event) => {
 });
 
 table.addEventListener("click", (event) => {
-    if(!event.target.classList.contains("remove-book")) {
-        return;
+    if (event.target.classList.contains("remove-book")) {
+        removeBookFromLibrary(event.target.dataset.id);
     }
 
-    removeBookFromLibrary(event.target.dataset.id);
+    if (event.target.classList.contains("change-status")) {
+        changeBookStatus(event.target.dataset.id);
+    }
 });
