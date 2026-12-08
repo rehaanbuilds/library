@@ -1,5 +1,6 @@
 const myLibrary = [];
 
+const table = document.querySelector("#books-table");
 const newBook = document.querySelector(".new-book");
 const dialog = document.querySelector("#dialog");
 const submitForm = document.querySelector("#submit");
@@ -24,8 +25,17 @@ function addBookToLibrary(title, author, pages, read) {
     myLibrary.push(newBook);
 }
 
+function removeBookFromLibrary(id) {
+    const bookIndex = myLibrary.findIndex(book => book.id === id);
+
+    if (bookIndex !== -1) {
+        myLibrary.splice(bookIndex, 1);
+    }
+
+    displayBooks();
+}
+
 function displayBooks() {
-    const table = document.querySelector("#books-table");
     table.innerHTML = "";
     
     for (const book of myLibrary) {
@@ -43,10 +53,21 @@ function displayBooks() {
         const statusCell = document.createElement("td");
         statusCell.textContent = book.read ? "Read" : "Not Read Yet";
 
+        const actionsCell = document.createElement("td");
+
+        const removeButton = document.createElement("button");
+        removeButton.textContent = "Remove";
+        removeButton.classList.add("remove-book");
+
+        removeButton.dataset.id = book.id;
+
+        actionsCell.appendChild(removeButton);
+
         row.appendChild(titleCell);
         row.appendChild(authorCell);
         row.appendChild(pagesCell);
         row.appendChild(statusCell);
+        row.appendChild(actionsCell);
 
         table.appendChild(row);
     }
@@ -69,4 +90,12 @@ submitForm.addEventListener("click", (event) => {
     displayBooks();
 
     dialog.close();
-})
+});
+
+table.addEventListener("click", (event) => {
+    if(!event.target.classList.contains("remove-book")) {
+        return;
+    }
+
+    removeBookFromLibrary(event.target.dataset.id);
+});
